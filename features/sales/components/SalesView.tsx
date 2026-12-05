@@ -2,7 +2,6 @@
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { TABS } from "../types"
-import { useVentasHoy } from "../hooks/use-ventas-hoy"
 import { VenderTab } from "./VenderTab"
 import { ResumenTab } from "@/features/reports/components/ResumenTab"
 import { ProveedoresTab } from "@/features/suppliers/components/ProveedoresTab"
@@ -19,11 +18,9 @@ function formatDate() {
 }
 
 export function SalesView() {
-  const { data: totalHoy = 0 } = useVentasHoy()
-
   return (
-    <div className="flex min-h-screen justify-center bg-[#EDE8E2]">
-      <div className="flex w-full max-w-md flex-col bg-[#FAF8F5] min-h-screen">
+    <div className="flex h-dvh justify-center bg-[#EDE8E2]">
+      <div className="flex h-full w-full max-w-md flex-col bg-[#FAF8F5]">
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-6 pb-1">
@@ -31,7 +28,7 @@ export function SalesView() {
           <span className="text-sm text-gray-400">{formatDate()}</span>
         </div>
 
-        <Tabs defaultValue="Vender" className="flex flex-1 flex-col">
+        <Tabs defaultValue="Vender" className="flex min-h-0 flex-1 flex-col">
           <TabsList
             variant="line"
             className="h-auto w-full justify-start gap-0 rounded-none bg-transparent  pb-0"
@@ -50,19 +47,19 @@ export function SalesView() {
             ))}
           </TabsList>
 
-          <TabsContent value="Vender" className="mt-0 flex flex-1 flex-col">
-            <VenderTab totalHoy={totalHoy} />
+          <TabsContent value="Vender" className="mt-0 flex min-h-0 flex-1 flex-col">
+            <VenderTab />
           </TabsContent>
 
-          <TabsContent value="Productos" className="mt-0 flex flex-1 flex-col">
+          <TabsContent value="Productos" className="mt-0 flex min-h-0 flex-1 flex-col">
             <ProductsTab />
           </TabsContent>
 
-          <TabsContent value="Resumen" className="mt-0 flex flex-1 flex-col">
+          <TabsContent value="Resumen" className="mt-0 flex min-h-0 flex-1 flex-col overflow-y-auto">
             <ResumenTab />
           </TabsContent>
 
-          <TabsContent value="Proveedores" className="mt-0 flex flex-1 flex-col">
+          <TabsContent value="Proveedores" className="mt-0 flex min-h-0 flex-1 flex-col overflow-y-auto">
             <ProveedoresTab />
           </TabsContent>
         </Tabs>

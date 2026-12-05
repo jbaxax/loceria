@@ -10,7 +10,6 @@ export function useDeleteVenta(dateKey: string) {
     onSuccess: () => {
       toast.success("Venta eliminada")
       queryClient.invalidateQueries({ queryKey: ["resumen-dia", dateKey] })
-      queryClient.invalidateQueries({ queryKey: ["ventas-hoy"] })
     },
     onError: (err: Error) => {
       toast.error(`Error al eliminar: ${err.message}`)

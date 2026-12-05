@@ -15,7 +15,6 @@ export function useRegistrarVenta() {
         data.items.map((item) => ({ name: item.producto, price: item.precio_unitario })),
       )
       toast.success("Venta registrada")
-      queryClient.invalidateQueries({ queryKey: ["ventas-hoy"] })
       queryClient.invalidateQueries({ queryKey: ["resumen-dia"] })
     },
     onError: (err: Error) => {
