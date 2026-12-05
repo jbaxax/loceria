@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import type { NewProduct, PriceUpdate, Product } from "../domain/types"
+import type { ManualProduct, NewProduct, PriceUpdate, Product } from "../domain/types"
 import { productRowSchema } from "./productSchemas"
 
 const PAGE_SIZE = 1000
@@ -57,4 +57,15 @@ export async function updatePrices(update: PriceUpdate): Promise<void> {
   if (error?.code === "23505") throw new Error("Ese código ya lo usa otro producto")
   if (error) throw error
   if (data.length === 0) throw new Error("No se actualizó ningún producto")
+}
+
+export async function insertProduct(product: ManualProduct): Promise<void> {
+  const { error } = await supabase.from("catalogo").insert({
+    clave: product.key,
+    nombre: product.name,
+    precio_normal: product.price,
+    precio_minimo: product.minPrice,
+  })
+  if (error?.code === "23505") throw new Error("Ese producto ya existe")
+  if (error) throw error
 }

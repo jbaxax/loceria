@@ -13,6 +13,10 @@ export type NewProduct = {
   price: number
 }
 
+export type ManualProduct = NewProduct & {
+  minPrice: number | null
+}
+
 export type SoldItem = {
   name: string
   price: number

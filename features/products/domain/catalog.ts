@@ -2,7 +2,7 @@ import type { NewProduct, Product, SoldItem } from "./types"
 
 const GENERIC_KEYS = new Set(["varios", "otros"])
 
-function collapseSpaces(text: string): string {
+export function collapseSpaces(text: string): string {
   return text.trim().replace(/\s+/g, " ")
 }
 
@@ -59,7 +59,8 @@ export function displayCode(product: Product): string {
   return product.code ?? `#${product.number}`
 }
 
-function isRealName(key: string): boolean {
+export function isRealName(name: string): boolean {
+  const key = productKey(name)
   return key !== "" && !GENERIC_KEYS.has(key) && !/^\d+$/.test(key)
 }
 
@@ -68,7 +69,7 @@ export function newProductsFromSale(items: SoldItem[]): NewProduct[] {
 
   for (const item of items) {
     const key = productKey(item.name)
-    if (isRealName(key) && !byKey.has(key)) {
+    if (isRealName(item.name) && !byKey.has(key)) {
       byKey.set(key, { key, name: collapseSpaces(item.name), price: item.price })
     }
   }
