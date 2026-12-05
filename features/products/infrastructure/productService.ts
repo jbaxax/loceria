@@ -10,7 +10,7 @@ export async function fetchProducts(): Promise<Product[]> {
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await supabase
       .from("catalogo")
-      .select("id, nombre, precio_normal, precio_minimo")
+      .select("id, nombre, precio_normal, precio_minimo, numero, codigo")
       .order("clave")
       .range(from, from + PAGE_SIZE - 1)
     if (error) throw error
@@ -23,7 +23,17 @@ export async function fetchProducts(): Promise<Product[]> {
 export async function insertMissingProducts(products: NewProduct[]): Promise<void> {
   if (products.length === 0) return
 
-  const rows = products.map((product) => ({
+  const { data: existing, error: lookupError } = await supabase
+    .from("catalogo")
+    .select("clave")
+    .in("clave", products.map((product) => product.key))
+  if (lookupError) throw lookupError
+
+  const known = new Set(existing.map((row) => row.clave))
+  const missing = products.filter((product) => !known.has(product.key))
+  if (missing.length === 0) return
+
+  const rows = missing.map((product) => ({
     clave: product.key,
     nombre: product.name,
     precio_normal: product.price,
@@ -37,9 +47,14 @@ export async function insertMissingProducts(products: NewProduct[]): Promise<voi
 export async function updatePrices(update: PriceUpdate): Promise<void> {
   const { data, error } = await supabase
     .from("catalogo")
-    .update({ precio_normal: update.price, precio_minimo: update.minPrice })
+    .update({
+      precio_normal: update.price,
+      precio_minimo: update.minPrice,
+      codigo: update.code,
+    })
     .eq("id", update.id)
     .select("id")
+  if (error?.code === "23505") throw new Error("Ese código ya lo usa otro producto")
   if (error) throw error
   if (data.length === 0) throw new Error("No se actualizó ningún producto")
 }

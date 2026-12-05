@@ -4,8 +4,11 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { toast } from "sonner"
+import { useProducts } from "../application/useProducts"
+import { isCodeTaken, toOwnCode } from "../domain/catalog"
 import { useUpdatePrices } from "../application/useUpdatePrices"
-import { priceSchema, toOptionalPrice, type PriceFormData } from "./schemas/priceSchema"
+import { priceSchema, toOptionalPrice, type PriceFormData, type PriceFormInput } from "./schemas/priceSchema"
 import type { Product } from "../domain/types"
 
 interface Props {
@@ -17,14 +20,26 @@ const INPUT_CLASS =
   "h-12 rounded-xl border border-gray-200 bg-white px-4 text-lg md:text-lg text-gray-900"
 
 export function EditPriceDialog({ product, onClose }: Props) {
-  const { register, handleSubmit, formState: { errors } } = useForm<PriceFormData>({
+  const { register, handleSubmit, formState: { errors } } = useForm<PriceFormInput, unknown, PriceFormData>({
     resolver: zodResolver(priceSchema),
-    defaultValues: { price: product.price, minPrice: product.minPrice },
+    defaultValues: {
+      price: product.price,
+      minPrice: product.minPrice,
+      code: product.code ?? String(product.number),
+    },
   })
   const { mutate, isPending } = useUpdatePrices()
 
-  const onSubmit = (data: PriceFormData) =>
-    mutate({ id: product.id, ...data }, { onSuccess: onClose })
+  const { products } = useProducts()
+
+  const onSubmit = (data: PriceFormData) => {
+    const code = toOwnCode(data.code, product.number)
+    if (code && isCodeTaken(products, product.id, code)) {
+      toast.error("Ese código ya lo usa otro producto")
+      return
+    }
+    mutate({ id: product.id, ...data, code }, { onSuccess: onClose })
+  }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -56,6 +71,16 @@ export function EditPriceDialog({ product, onClose }: Props) {
               className={INPUT_CLASS}
             />
             {errors.minPrice && <span className="text-sm text-red-500">Déjalo vacío o mayor a 0</span>}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-600">
+            Código (puedes cambiarlo)
+            <Input
+              {...register("code")}
+              placeholder={String(product.number)}
+              autoComplete="off"
+              className={INPUT_CLASS}
+            />
           </label>
 
           <button

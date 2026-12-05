@@ -10,16 +10,57 @@ export function productKey(name: string): string {
   return collapseSpaces(name.normalize("NFD").replace(/[̀-ͯ]/g, "")).toLowerCase()
 }
 
+function codeKeys(product: Product): string[] {
+  const keys = [String(product.number)]
+  if (product.code) keys.push(productKey(product.code))
+  return keys
+}
+
+function matchRank(product: Product, needle: string): number | null {
+  if (codeKeys(product).includes(needle)) return 0
+  const name = productKey(product.name)
+  if (name.startsWith(needle)) return 1
+  return name.includes(needle) ? 2 : null
+}
+
 export function searchProducts(products: Product[], query: string, limit = 5): Product[] {
   const needle = productKey(query)
   if (!needle) return []
 
-  const rank = (product: Product): number => (productKey(product.name).startsWith(needle) ? 0 : 1)
-
   return products
-    .filter((product) => productKey(product.name).includes(needle))
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+    .flatMap((product) => {
+      const rank = matchRank(product, needle)
+      return rank === null ? [] : [{ product, rank }]
+    })
+    .sort((a, b) => a.rank - b.rank || a.product.name.localeCompare(b.product.name))
     .slice(0, limit)
+    .map(({ product }) => product)
+}
+
+export function resolveProductName(products: Product[], typed: string): string {
+  const needle = productKey(typed)
+  if (products.some((product) => productKey(product.name) === needle)) return typed
+  const match =
+    products.find((product) => product.code !== null && productKey(product.code) === needle) ??
+    products.find((product) => String(product.number) === needle)
+  return match?.name ?? typed
+}
+
+export function toOwnCode(code: string | null, number: number): string | null {
+  return code === null || code === String(number) ? null : code
+}
+
+export function isCodeTaken(products: Product[], productId: string, code: string): boolean {
+  const needle = productKey(code)
+  return products.some((product) => product.id !== productId && codeKeys(product).includes(needle))
+}
+
+export function displayCode(product: Product): string {
+  return product.code ?? `#${product.number}`
+}
+
+function isRealName(key: string): boolean {
+  return key !== "" && !GENERIC_KEYS.has(key) && !/^\d+$/.test(key)
 }
 
 export function newProductsFromSale(items: SoldItem[]): NewProduct[] {
@@ -27,7 +68,7 @@ export function newProductsFromSale(items: SoldItem[]): NewProduct[] {
 
   for (const item of items) {
     const key = productKey(item.name)
-    if (key && !GENERIC_KEYS.has(key) && !byKey.has(key)) {
+    if (isRealName(key) && !byKey.has(key)) {
       byKey.set(key, { key, name: collapseSpaces(item.name), price: item.price })
     }
   }

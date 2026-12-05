@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { useProducts } from "@/features/products/application/useProducts"
 import { ProductSuggestions } from "@/features/products/presentation/ProductSuggestions"
 import type { Product } from "@/features/products/domain/types"
+import { resolveProductName } from "@/features/products/domain/catalog"
 
 interface Props {
   totalHoy: number
@@ -36,8 +37,13 @@ export function VenderTab({ totalHoy }: Props) {
 
   const { mutate, isPending } = useRegistrarVenta()
 
-  const onSubmit = (data: VentaFormData) =>
-    mutate(data, { onSuccess: () => reset({ items: [defaultItem()] }) })
+  const onSubmit = (data: VentaFormData) => {
+    const items = data.items.map((item) => ({
+      ...item,
+      producto: resolveProductName(products, item.producto),
+    }))
+    mutate({ items }, { onSuccess: () => reset({ items: [defaultItem()] }) })
+  }
 
   return (
     <form

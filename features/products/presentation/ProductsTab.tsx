@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { useProducts } from "../application/useProducts"
-import { filterProducts } from "../domain/catalog"
+import { displayCode, filterProducts } from "../domain/catalog"
 import { EditPriceDialog } from "./EditPriceDialog"
 import type { Product } from "../domain/types"
 
@@ -24,7 +24,7 @@ export function ProductsTab() {
       <Input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Buscar producto"
+        placeholder="Buscar producto o código"
         autoComplete="off"
         className="h-12 rounded-xl border border-gray-200 bg-white px-4 text-lg md:text-lg text-gray-900"
       />
@@ -42,7 +42,10 @@ export function ProductsTab() {
                 onClick={() => setSelected(product)}
                 className="flex w-full items-center justify-between gap-3 rounded-2xl bg-white px-4 py-4 text-left shadow-sm"
               >
-                <span className="text-base font-semibold text-gray-800">{product.name}</span>
+                <span className="flex flex-col">
+                  <span className="text-base font-semibold text-gray-800">{product.name}</span>
+                  <span className="text-sm text-gray-500">{displayCode(product)}</span>
+                </span>
                 <span className="flex shrink-0 flex-col items-end">
                   <span className="text-base font-bold text-[#C04422]">
                     S/ {product.price.toFixed(2)}

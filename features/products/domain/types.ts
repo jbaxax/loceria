@@ -3,6 +3,8 @@ export type Product = {
   name: string
   price: number
   minPrice: number | null
+  number: number
+  code: string | null
 }
 
 export type NewProduct = {
@@ -20,4 +22,5 @@ export type PriceUpdate = {
   id: string
   price: number
   minPrice: number | null
+  code: string | null
 }

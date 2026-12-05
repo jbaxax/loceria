@@ -1,6 +1,6 @@
 "use client"
 
-import { searchProducts } from "../domain/catalog"
+import { displayCode, searchProducts } from "../domain/catalog"
 import type { Product } from "../domain/types"
 
 interface Props {
@@ -23,7 +23,10 @@ export function ProductSuggestions({ products, query, onSelect }: Props) {
             onClick={() => onSelect(product)}
             className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left active:bg-gray-50"
           >
-            <span className="text-base font-medium text-gray-900">{product.name}</span>
+            <span className="flex flex-col">
+              <span className="text-base font-medium text-gray-900">{product.name}</span>
+              <span className="text-sm text-gray-500">{displayCode(product)}</span>
+            </span>
             <span className="flex shrink-0 flex-col items-end">
               <span className="text-base font-bold text-[#C04422]">S/ {product.price.toFixed(2)}</span>
               {product.minPrice !== null && (

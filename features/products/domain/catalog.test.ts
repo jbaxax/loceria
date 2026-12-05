@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { filterProducts, newProductsFromSale, productKey, searchProducts } from "./catalog"
 
-const product = (name: string) => ({ id: name, name, price: 10, minPrice: null })
+const product = (name: string) => ({ id: name, name, price: 10, minPrice: null, number: 101, code: null })
 
 describe("productKey", () => {
   it("ignores accents, case and extra spaces", () => {
