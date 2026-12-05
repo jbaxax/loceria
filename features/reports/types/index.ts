@@ -6,15 +6,8 @@ export interface VentaItem {
   total: number
 }
 
-export interface ResumenPuesto {
-  puestoId: string
-  nombre: string
-  total: number
-  cantidadVentas: number
-  items: VentaItem[]
-}
-
 export interface ResumenDia {
   totalGeneral: number
-  puestos: ResumenPuesto[]
+  cantidadVentas: number
+  items: VentaItem[]
 }

@@ -2,14 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { insertProveedor } from "../services/proveedores.service"
 
-export function useAgregarProveedor(puestoId: string | null) {
+export function useAgregarProveedor() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (nombre: string) => {
-      if (!puestoId) throw new Error("No hay puesto seleccionado")
-      return insertProveedor(nombre, puestoId)
-    },
+    mutationFn: (nombre: string) => insertProveedor(nombre),
     onSuccess: () => {
       toast.success("Proveedor agregado")
       queryClient.invalidateQueries({ queryKey: ["proveedores"] })

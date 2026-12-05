@@ -1,11 +1,11 @@
 import { supabase } from "@/lib/supabase"
+import { fetchDefaultPuestoId } from "@/lib/default-puesto"
 import type { ProveedorConSaldo, TransaccionRecord } from "../types"
 
-export async function fetchProveedoresConSaldo(puestoId: string): Promise<ProveedorConSaldo[]> {
+export async function fetchProveedoresConSaldo(): Promise<ProveedorConSaldo[]> {
   const { data, error } = await supabase
     .from("proveedor_saldos")
     .select("*")
-    .eq("puesto_id", puestoId)
     .order("nombre")
   if (error) throw error
   return (data ?? []) as ProveedorConSaldo[]
@@ -31,7 +31,8 @@ export async function fetchTransacciones(proveedorId: string): Promise<Transacci
   return (data ?? []) as TransaccionRecord[]
 }
 
-export async function insertProveedor(nombre: string, puestoId: string): Promise<void> {
+export async function insertProveedor(nombre: string): Promise<void> {
+  const puestoId = await fetchDefaultPuestoId()
   const { error } = await supabase
     .from("proveedores")
     .insert({ nombre, puesto_id: puestoId })

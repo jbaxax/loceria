@@ -64,42 +64,6 @@ export function GET() {
 
         {/* Body */}
         <div style={{ padding: "20px", display: "flex", flexDirection: "column" }}>
-          {/* Puesto buttons */}
-          <div style={{ display: "flex", marginBottom: 14 }}>
-            <div
-              style={{
-                flex: 1,
-                background: "#C04422",
-                borderRadius: 14,
-                padding: "12px 0",
-                color: "white",
-                fontSize: 13,
-                fontWeight: 600,
-                display: "flex",
-                justifyContent: "center",
-                marginRight: 10,
-              }}
-            >
-              Puesto 1
-            </div>
-            <div
-              style={{
-                flex: 1,
-                background: "white",
-                border: "1px solid #E5E7EB",
-                borderRadius: 14,
-                padding: "12px 0",
-                color: "#374151",
-                fontSize: 13,
-                fontWeight: 600,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              Puesto 2
-            </div>
-          </div>
-
           {/* Vendido hoy */}
           <div
             style={{
@@ -112,7 +76,7 @@ export function GET() {
               marginBottom: 16,
             }}
           >
-            <span style={{ color: "#C04422", fontSize: 13 }}>Vendido hoy · Puesto 1</span>
+            <span style={{ color: "#C04422", fontSize: 13 }}>Vendido hoy</span>
             <span style={{ color: "#C04422", fontWeight: 700 }}>S/ 42.00</span>
           </div>
 

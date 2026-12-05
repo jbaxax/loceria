@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest"
+import { newProductsFromSale, productKey, searchProducts } from "./catalog"
+
+const product = (name: string) => ({ id: name, name, price: 10, minPrice: null })
+
+describe("productKey", () => {
+  it("ignores accents, case and extra spaces", () => {
+    expect(productKey("  Olla  de BARRÓ ")).toBe("olla de barro")
+  })
+})
+
+describe("searchProducts", () => {
+  const products = [product("Tapa de olla"), product("Ollá grande"), product("Espejo")]
+
+  it("matches without accents and ranks names that start with the query first", () => {
+    expect(searchProducts(products, "olla").map((p) => p.name)).toEqual([
+      "Ollá grande",
+      "Tapa de olla",
+    ])
+  })
+
+  it("returns nothing for a blank query", () => {
+    expect(searchProducts(products, "  ")).toEqual([])
+  })
+
+  it("limits the number of results", () => {
+    expect(searchProducts(products, "a", 1)).toHaveLength(1)
+  })
+})
+
+describe("newProductsFromSale", () => {
+  it("creates one product per name, keeping the first price", () => {
+    const sale = [
+      { name: " Olla ", price: 60 },
+      { name: "olla", price: 40 },
+    ]
+
+    expect(newProductsFromSale(sale)).toEqual([{ key: "olla", name: "Olla", price: 60 }])
+  })
+
+  it("skips blank names", () => {
+    expect(newProductsFromSale([{ name: "   ", price: 5 }])).toEqual([])
+  })
+})

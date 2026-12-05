@@ -1,0 +1,35 @@
+import { supabase } from "@/lib/supabase"
+import type { NewProduct, Product } from "../domain/types"
+import { productRowSchema } from "./productSchemas"
+
+const PAGE_SIZE = 1000
+
+export async function fetchProducts(): Promise<Product[]> {
+  const products: Product[] = []
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("catalogo")
+      .select("id, nombre, precio_normal, precio_minimo")
+      .order("clave")
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) throw error
+
+    products.push(...data.map((row) => productRowSchema.parse(row)))
+    if (data.length < PAGE_SIZE) return products
+  }
+}
+
+export async function insertMissingProducts(products: NewProduct[]): Promise<void> {
+  if (products.length === 0) return
+
+  const rows = products.map((product) => ({
+    clave: product.key,
+    nombre: product.name,
+    precio_normal: product.price,
+  }))
+  const { error } = await supabase
+    .from("catalogo")
+    .upsert(rows, { onConflict: "clave", ignoreDuplicates: true })
+  if (error) throw error
+}

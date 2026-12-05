@@ -6,8 +6,6 @@ export type VentaRow = {
   cantidad: number
   precio_unitario: string
   total: string
-  puesto_id: string
-  puestos: { nombre: string }
 }
 
 export async function fetchVentasDia(date: Date): Promise<VentaRow[]> {
@@ -19,7 +17,7 @@ export async function fetchVentasDia(date: Date): Promise<VentaRow[]> {
 
   const { data, error } = await supabase
     .from("ventas")
-    .select("id, producto, cantidad, precio_unitario, total, puesto_id, puestos(nombre)")
+    .select("id, producto, cantidad, precio_unitario, total")
     .gte("created_at", start.toISOString())
     .lte("created_at", end.toISOString())
     .order("created_at", { ascending: false })

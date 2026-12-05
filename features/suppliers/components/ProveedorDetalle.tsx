@@ -11,7 +11,6 @@ import type { TransaccionRecord } from "../types"
 
 interface Props {
   proveedorId: string
-  puestoId: string | null
   onBack: () => void
 }
 
@@ -48,14 +47,14 @@ function TransaccionItem({ t }: { t: TransaccionRecord }) {
   )
 }
 
-export function ProveedorDetalle({ proveedorId, puestoId, onBack }: Props) {
+export function ProveedorDetalle({ proveedorId, onBack }: Props) {
   const [deudaOpen, setDeudaOpen] = useState(false)
   const [pagoOpen, setPagoOpen] = useState(false)
   const [editarOpen, setEditarOpen] = useState(false)
   const [confirmEliminar, setConfirmEliminar] = useState(false)
 
   const { saldo, transacciones } = useProveedorDetalle(proveedorId)
-  const { mutate: eliminar, isPending: eliminando } = useEliminarProveedor(puestoId)
+  const { mutate: eliminar, isPending: eliminando } = useEliminarProveedor()
 
   const proveedor = saldo.data
   const lista = transacciones.data ?? []
@@ -106,7 +105,7 @@ export function ProveedorDetalle({ proveedorId, puestoId, onBack }: Props) {
           alDia ? "bg-[#D1FAE5]" : "bg-[#FEE2E2]"
         }`}
       >
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.12em] text-gray-500">
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-gray-500">
           Saldo pendiente
         </p>
         <p className={`text-3xl font-bold ${alDia ? "text-[#2D6A4F]" : "text-[#C04422]"}`}>
@@ -139,7 +138,7 @@ export function ProveedorDetalle({ proveedorId, puestoId, onBack }: Props) {
       </div>
 
       {/* Historial */}
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-gray-400">
         Historial
       </p>
 

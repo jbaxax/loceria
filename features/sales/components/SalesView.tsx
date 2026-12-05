@@ -1,10 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { TABS } from "../types"
-import { usePuesto } from "../hooks/use-puesto"
-import { usePuestos } from "../hooks/use-puestos"
 import { useVentasHoy } from "../hooks/use-ventas-hoy"
 import { VenderTab } from "./VenderTab"
 import { ResumenTab } from "@/features/reports/components/ResumenTab"
@@ -21,18 +18,7 @@ function formatDate() {
 }
 
 export function SalesView() {
-  const { puestoId, selectPuesto, hydrated } = usePuesto()
-  const { data: puestos = [] } = usePuestos()
-
-  useEffect(() => {
-    if (hydrated && !puestoId && puestos.length > 0) {
-      selectPuesto(puestos[0].id)
-    }
-  }, [hydrated, puestoId, puestos, selectPuesto])
-
-  const activePuestoId = puestoId ?? puestos[0]?.id ?? null
-  const activePuesto = puestos.find((p) => p.id === activePuestoId)
-  const { data: totalHoy = 0 } = useVentasHoy(activePuestoId, hydrated)
+  const { data: totalHoy = 0 } = useVentasHoy()
 
   return (
     <div className="flex min-h-screen justify-center bg-[#EDE8E2]">
@@ -64,13 +50,7 @@ export function SalesView() {
           </TabsList>
 
           <TabsContent value="Vender" className="mt-0 flex flex-1 flex-col">
-            <VenderTab
-              puestos={puestos}
-              puestoId={activePuestoId}
-              puestoNombre={activePuesto?.nombre ?? ""}
-              selectPuesto={selectPuesto}
-              totalHoy={totalHoy}
-            />
+            <VenderTab totalHoy={totalHoy} />
           </TabsContent>
 
           <TabsContent value="Resumen" className="mt-0 flex flex-1 flex-col">
@@ -78,7 +58,7 @@ export function SalesView() {
           </TabsContent>
 
           <TabsContent value="Proveedores" className="mt-0 flex flex-1 flex-col">
-            <ProveedoresTab puestoId={activePuestoId} />
+            <ProveedoresTab />
           </TabsContent>
         </Tabs>
 

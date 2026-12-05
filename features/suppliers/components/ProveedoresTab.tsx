@@ -7,10 +7,6 @@ import { NuevoProveedorDialog } from "./NuevoProveedorDialog"
 import { ProveedorDetalle } from "./ProveedorDetalle"
 import type { ProveedorConSaldo } from "../types"
 
-interface Props {
-  puestoId: string | null
-}
-
 function formatFecha(iso: string | null) {
   if (!iso) return "—"
   const d = new Date(iso)
@@ -41,7 +37,7 @@ function ProveedorCard({
       </div>
       <div className="flex items-center gap-2">
         <div className="flex flex-col items-end">
-          <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">
+          <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
             {alDia ? "Al día" : "Debe"}
           </span>
           <span className={`text-sm font-bold ${alDia ? "text-[#2D6A4F]" : "text-[#C04422]"}`}>
@@ -54,17 +50,16 @@ function ProveedorCard({
   )
 }
 
-export function ProveedoresTab({ puestoId }: Props) {
+export function ProveedoresTab() {
   const [nuevoOpen, setNuevoOpen] = useState(false)
   const [proveedorSeleccionado, setProveedorSeleccionado] = useState<string | null>(null)
 
-  const { data: proveedores = [], isLoading } = useProveedores(puestoId)
+  const { data: proveedores = [], isLoading } = useProveedores()
 
   if (proveedorSeleccionado) {
     return (
       <ProveedorDetalle
         proveedorId={proveedorSeleccionado}
-        puestoId={puestoId}
         onBack={() => setProveedorSeleccionado(null)}
       />
     )
@@ -76,7 +71,7 @@ export function ProveedoresTab({ puestoId }: Props) {
     <div className="flex flex-1 flex-col px-5 pt-5">
       {/* Resumen total */}
       <div className="mb-5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-gray-400">
           Debo en total
         </p>
         <p className="text-4xl font-bold text-[#C04422]">S/ {totalDeuda.toFixed(2)}</p>
@@ -87,7 +82,7 @@ export function ProveedoresTab({ puestoId }: Props) {
 
       {/* Encabezado lista */}
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-gray-400">
           Mis proveedores
         </p>
         <button
@@ -128,7 +123,6 @@ export function ProveedoresTab({ puestoId }: Props) {
       <NuevoProveedorDialog
         open={nuevoOpen}
         onOpenChange={setNuevoOpen}
-        puestoId={puestoId}
       />
     </div>
   )
