@@ -1,9 +1,11 @@
-const CACHE = "loceria-v1"
+const CACHE = "loceria-v2"
+
+const PRECACHE_URLS = ["/"]
+
+const CACHEABLE_DESTINATIONS = ["image", "style", "script", "font"]
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(["/"]))
-  )
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE_URLS)))
   self.skipWaiting()
 })
 
@@ -21,26 +23,30 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event
 
-  // Network-first para navegación (datos siempre frescos online)
+  if (request.method !== "GET") return
+  if (new URL(request.url).origin !== self.location.origin) return
+
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(() => caches.match("/"))
-    )
+    event.respondWith(fetch(request).catch(() => caches.match("/")))
     return
   }
 
-  // Cache-first para assets estáticos
-  if (["image", "style", "script", "font"].includes(request.destination)) {
+  if (CACHEABLE_DESTINATIONS.includes(request.destination)) {
     event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ??
-          fetch(request).then((response) => {
-            const clone = response.clone()
-            caches.open(CACHE).then((cache) => cache.put(request, clone))
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match(request)
+
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              cache.put(request, response.clone())
+            }
             return response
           })
-      )
+          .catch(() => cached)
+
+        return cached ?? network
+      })
     )
   }
 })
