@@ -40,7 +40,7 @@ export function SalesView() {
               <TabsTrigger
                 key={tab}
                 value={tab}
-                className="flex-1 rounded-none pb-3 pt-3 text-sm font-medium text-gray-400
+                className="flex-1 rounded-none px-0 pb-3 pt-3 text-sm font-medium text-gray-400
                   data-[state=active]:bg-transparent data-[state=active]:text-[#C04422]
                   data-[state=active]:font-semibold data-[state=active]:shadow-none
                   after:bg-[#C04422]"
