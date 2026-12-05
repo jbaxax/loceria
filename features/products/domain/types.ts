@@ -15,3 +15,9 @@ export type SoldItem = {
   name: string
   price: number
 }
+
+export type PriceUpdate = {
+  id: string
+  price: number
+  minPrice: number | null
+}

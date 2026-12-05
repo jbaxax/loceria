@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import type { NewProduct, Product } from "../domain/types"
+import type { NewProduct, PriceUpdate, Product } from "../domain/types"
 import { productRowSchema } from "./productSchemas"
 
 const PAGE_SIZE = 1000
@@ -32,4 +32,14 @@ export async function insertMissingProducts(products: NewProduct[]): Promise<voi
     .from("catalogo")
     .upsert(rows, { onConflict: "clave", ignoreDuplicates: true })
   if (error) throw error
+}
+
+export async function updatePrices(update: PriceUpdate): Promise<void> {
+  const { data, error } = await supabase
+    .from("catalogo")
+    .update({ precio_normal: update.price, precio_minimo: update.minPrice })
+    .eq("id", update.id)
+    .select("id")
+  if (error) throw error
+  if (data.length === 0) throw new Error("No se actualizó ningún producto")
 }

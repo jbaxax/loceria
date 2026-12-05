@@ -25,7 +25,7 @@ export function VenderTab({ totalHoy }: Props) {
 
   const { fields, append, remove } = useFieldArray({ control, name: "items" })
   const watchedItems = useWatch({ control, name: "items" })
-  const products = useProducts()
+  const { products } = useProducts()
   const [activeRow, setActiveRow] = useState<number | null>(null)
 
   const selectProduct = (index: number, product: Product) => {

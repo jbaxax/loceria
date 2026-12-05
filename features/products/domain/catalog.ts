@@ -32,3 +32,7 @@ export function newProductsFromSale(items: SoldItem[]): NewProduct[] {
 
   return Array.from(byKey.values())
 }
+
+export function filterProducts(products: Product[], query: string): Product[] {
+  return productKey(query) ? searchProducts(products, query, products.length) : products
+}

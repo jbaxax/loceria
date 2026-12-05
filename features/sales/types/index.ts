@@ -1,2 +1,2 @@
-export const TABS = ["Vender", "Resumen", "Proveedores"] as const
+export const TABS = ["Vender", "Productos", "Resumen", "Proveedores"] as const
 export type Tab = (typeof TABS)[number]

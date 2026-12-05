@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { newProductsFromSale, productKey, searchProducts } from "./catalog"
+import { filterProducts, newProductsFromSale, productKey, searchProducts } from "./catalog"
 
 const product = (name: string) => ({ id: name, name, price: 10, minPrice: null })
 
@@ -40,5 +40,17 @@ describe("newProductsFromSale", () => {
 
   it("skips blank names", () => {
     expect(newProductsFromSale([{ name: "   ", price: 5 }])).toEqual([])
+  })
+})
+
+describe("filterProducts", () => {
+  const products = [product("Ollá grande"), product("Espejo")]
+
+  it("returns every product for a blank query", () => {
+    expect(filterProducts(products, " ")).toEqual(products)
+  })
+
+  it("filters ignoring accents and case", () => {
+    expect(filterProducts(products, "OLLA").map((p) => p.name)).toEqual(["Ollá grande"])
   })
 })

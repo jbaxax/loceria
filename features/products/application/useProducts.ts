@@ -2,11 +2,17 @@ import { useQuery } from "@tanstack/react-query"
 import { fetchProducts } from "../infrastructure/productService"
 import type { Product } from "../domain/types"
 
-export function useProducts(): Product[] {
-  const { data = [] } = useQuery({
+type ProductsState = {
+  products: Product[]
+  isLoading: boolean
+  isError: boolean
+}
+
+export function useProducts(): ProductsState {
+  const { data = [], isLoading, isError } = useQuery({
     queryKey: ["productos"],
     queryFn: fetchProducts,
     retry: false,
   })
-  return data
+  return { products: data, isLoading, isError }
 }
