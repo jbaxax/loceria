@@ -1,5 +1,7 @@
 import type { NewProduct, Product, SoldItem } from "./types"
 
+const GENERIC_KEYS = new Set(["varios", "otros"])
+
 function collapseSpaces(text: string): string {
   return text.trim().replace(/\s+/g, " ")
 }
@@ -25,7 +27,7 @@ export function newProductsFromSale(items: SoldItem[]): NewProduct[] {
 
   for (const item of items) {
     const key = productKey(item.name)
-    if (key && !byKey.has(key)) {
+    if (key && !GENERIC_KEYS.has(key) && !byKey.has(key)) {
       byKey.set(key, { key, name: collapseSpaces(item.name), price: item.price })
     }
   }

@@ -38,6 +38,15 @@ describe("newProductsFromSale", () => {
     expect(newProductsFromSale(sale)).toEqual([{ key: "olla", name: "Olla", price: 60 }])
   })
 
+  it("never turns a generic name into a product", () => {
+    const sale = [
+      { name: "Varios", price: 5 },
+      { name: " OTROS ", price: 8 },
+    ]
+
+    expect(newProductsFromSale(sale)).toEqual([])
+  })
+
   it("skips blank names", () => {
     expect(newProductsFromSale([{ name: "   ", price: 5 }])).toEqual([])
   })

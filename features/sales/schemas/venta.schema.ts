@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 export const itemSchema = z.object({
-  producto: z.string().min(1),
+  producto: z.string().transform((name) => name.trim() || "Varios"),
   precio_unitario: z.number().gt(0),
   cantidad: z.number().int().min(1),
 })

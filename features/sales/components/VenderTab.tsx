@@ -64,7 +64,7 @@ export function VenderTab({ totalHoy }: Props) {
                 {...register(`items.${index}.producto`, { onBlur: () => setActiveRow(null) })}
                 onFocus={() => setActiveRow(index)}
                 onInput={() => setActiveRow(index)}
-                placeholder="¿Qué vendiste?"
+                placeholder="¿Qué vendiste? (vacío = Varios)"
                 autoComplete="off"
                 className={cn(
                   "h-12 rounded-xl border bg-white px-3 py-2.5 text-lg md:text-lg text-gray-900 placeholder:text-gray-400 outline-none focus:border-[#C04422]/40 focus:ring-2 focus:ring-[#C04422]/15",
